@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMW M550i — Deal Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #0066CC;
+    --blue-bright: #1a8fff;
+    --steel: #8ea3b8;
+    --dark: #080c12;
+    --darker: #050810;
+    --card: #0d1520;
+    --border: rgba(100,150,200,0.15);
+    --text: #c8d8e8;
+    --white: #eef4fb;
+    --accent: #e6a020;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--darker);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* === BACKGROUND === */
+  .bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,80,180,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 90% 90%, rgba(0,40,100,0.2) 0%, transparent 60%),
+      var(--darker);
+  }
+  .bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230066cc' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.6;
+  }
+
+  /* === LAYOUT === */
+  .app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* === HEADER === */
+  header {
+    padding: 2.5rem 3rem 2rem;
+    display: flex; align-items: flex-end; gap: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-block { display: flex; align-items: center; gap: 1rem; }
+  .bmw-roundel {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: conic-gradient(from 45deg, #fff 0deg 90deg, #1261b5 90deg 180deg, #fff 180deg 270deg, #1261b5 270deg 360deg);
+    border: 3px solid rgba(255,255,255,0.2);
+    box-shadow: 0 0 0 1px rgba(0,100,200,0.5), 0 4px 20px rgba(0,80,200,0.3);
+    flex-shrink: 0;
+  }
+  .brand { display: flex; flex-direction: column; }
+  .brand-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem; letter-spacing: 0.12em;
+    color: var(--white);
+    line-height: 1;
+  }
+  .brand-sub {
+    font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--steel); margin-top: 3px;
+  }
+  .header-right { margin-left: auto; text-align: right; }
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); padding: 4px 10px;
+    border: 1px solid rgba(230,160,32,0.3);
+    border-radius: 2px;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* === MAIN === */
+  main { flex: 1; padding: 2.5rem 3rem 3rem; max-width: 1100px; width: 100%; margin: 0 auto; }
+
+  /* === CONTROLS === */
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1rem; align-items: end;
+    margin-bottom: 2rem;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 6px; }
+  label {
+    font-size: 0.68rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--steel);
+  }
+  select, input[type="text"] {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.7rem 1rem;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select { cursor: pointer; padding-right: 2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238ea3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.8rem center; }
+  select:focus, input:focus { border-color: var(--blue-bright); }
+  select option { background: #0d1520; }
+
+  .btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0.7rem 1.6rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    border: none; border-radius: 4px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--blue-bright); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,100,200,0.4); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: transparent;
+    color: var(--steel);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover:not(:disabled) { color: var(--white); border-color: var(--steel); }
+  .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* === SPINNER === */
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* === STATS BAR === */
+  .stats-bar {
+    display: flex; gap: 2rem; align-items: center;
+    padding: 1rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 2rem;
+    font-size: 0.82rem;
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .stats-bar.visible { opacity: 1; }
+  .stat { display: flex; flex-direction: column; gap: 3px; }
+  .stat-val { font-size: 1.3rem; font-weight: 500; color: var(--white); }
+  .stat-lbl { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--steel); }
+  .stat-divider { width: 1px; height: 36px; background: var(--border); }
+
+  /* === RESULTS === */
+  #results { display: flex; flex-direction: column; gap: 1rem; }
+
+  .deal-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    animation: fadeUp 0.4s ease both;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .deal-card:hover {
+    border-color: rgba(0,100,200,0.4);
+    box-shadow: 0 4px 32px rgba(0,60,160,0.15);
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .deal-rank {
+    width: 56px; display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem; color: rgba(100,150,200,0.25);
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .deal-body { padding: 1.2rem 1.5rem; }
+  .deal-title { font-size: 1rem; font-weight: 500; color: var(--white); margin-bottom: 4px; }
+  .deal-meta { font-size: 0.78rem; color: var(--steel); margin-bottom: 10px; }
+  .deal-desc { font-size: 0.85rem; line-height: 1.6; color: var(--text); }
+  .deal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag {
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 2px;
+    border: 1px solid;
+  }
+  .tag-new { color: #4fc; border-color: rgba(0,255,180,0.3); background: rgba(0,255,180,0.05); }
+  .tag-hot { color: var(--accent); border-color: rgba(230,160,32,0.3); background: rgba(230,160,32,0.05); }
+  .tag-low { color: #f66; border-color: rgba(255,80,80,0.3); background: rgba(255,80,80,0.05); }
+  .tag-lease { color: #8af; border-color: rgba(80,160,255,0.3); background: rgba(80,160,255,0.05); }
+  .tag-finance { color: #c8a; border-color: rgba(200,160,100,0.3); background: rgba(200,160,100,0.05); }
+
+  .deal-price-col {
+    width: 160px; flex-shrink: 0;
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-end;
+    padding: 1.2rem 1.5rem;
+    border-left: 1px solid var(--border);
+    text-align: right;
+  }
+  .deal-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--white); line-height: 1; }
+  .deal-price-note { font-size: 0.68rem; color: var(--steel); letter-spacing: 0.1em; margin-top: 4px; }
+  .deal-link {
+    display: inline-block; margin-top: 12px;
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--blue-bright);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .deal-link:hover { color: var(--white); }
+
+  /* === STREAMING === */
+  .stream-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    padding: 1.5rem; font-size: 0.88rem; line-height: 1.7;
+    color: var(--text); white-space: pre-wrap;
+    display: none;
+  }
+  .stream-box.active { display: block; }
+  .cursor { display: inline-block; width: 2px; height: 1em; background: var(--blue-bright); margin-left: 2px; vertical-align: text-bottom; animation: blink 0.8s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* === PLACEHOLDER === */
+  .placeholder {
+    text-align: center; padding: 5rem 2rem;
+    opacity: 0.5;
+  }
+  .placeholder-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .placeholder-text { font-size: 0.9rem; color: var(--steel); }
+
+  /* === ERROR === */
+  .error-msg {
+    padding: 1rem 1.5rem; background: rgba(255,60,60,0.08);
+    border: 1px solid rgba(255,60,60,0.2); border-radius: 4px;
+    color: #f88; font-size: 0.85rem; display: none;
+  }
+  .error-msg.visible { display: block; }
+
+  /* === API KEY === */
+  .api-banner {
+    padding: 1rem 1.5rem; background: rgba(230,160,32,0.08);
+    border: 1px solid rgba(230,160,32,0.25); border-radius: 4px;
+    margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+  .api-banner span { font-size: 0.82rem; color: var(--accent); flex: 1 1 200px; }
+  .api-banner input {
+    flex: 2 1 260px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(230,160,32,0.3);
+    color: var(--white);
+    padding: 0.5rem 0.8rem;
+    font-family: monospace; font-size: 0.8rem;
+    border-radius: 3px; outline: none;
+  }
+  .api-banner input:focus { border-color: var(--accent); }
+  .btn-save { padding: 0.5rem 1rem; font-size: 0.75rem; }
+
+  /* === FOOTER === */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1rem 3rem;
+    font-size: 0.7rem; color: rgba(100,130,160,0.5);
+    display: flex; justify-content: space-between;
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 700px) {
+    header, main { padding: 1.5rem; }
+    .controls { grid-template-columns: 1fr; }
+    .deal-card { grid-template-columns: 1fr; }
+    .deal-rank { display: none; }
+    .deal-price-col { border-left: none; border-top: 1px solid var(--border); align-items: flex-start; }
+    footer { padding: 1rem 1.5rem; flex-direction: column; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="app">
+
+  <header>
+    <div class="logo-block">
+      <div class="bmw-roundel"></div>
+      <div class="brand">
+        <div class="brand-name">M550i Deal Finder</div>
+        <div class="brand-sub">Powered by AI · Live Market Intelligence</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><div class="live-dot"></div> Live Search</div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- API Key Banner -->
+    <div class="api-banner" id="apiBanner">
+      <span>🔑 Enter your Anthropic API key to enable AI-powered deal search:</span>
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off">
+      <button class="btn btn-primary btn-save" onclick="saveKey()">Save</button>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div class="field-group">
+        <label>Location / Market</label>
+        <input type="text" id="locationInput" placeholder="e.g. Toronto, ON  or  New York, NY" value="Toronto, ON">
+      </div>
+      <div class="field-group">
+        <label>Year Range</label>
+        <select id="yearSelect">
+          <option value="2024-2025">2024 – 2025 (New)</option>
+          <option value="2023-2025">2023 – 2025</option>
+          <option value="2021-2023">2021 – 2023 (CPO)</option>
+          <option value="all">All Years</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" id="searchBtn" onclick="searchDeals()">
+          <span id="btnLabel">Search Deals</span>
+        </button>
+        <button class="btn btn-secondary" id="clearBtn" onclick="clearResults()" disabled>Clear</button>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-msg" id="errorMsg"></div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar" id="statsBar">
+      <div class="stat">
+        <div class="stat-val" id="statCount">—</div>
+        <div class="stat-lbl">Deals Found</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <div class="stat-val" id="statLow">—</div>
+        <div class="stat-lbl">Lowest Price</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <div class="stat-val" id="statAvg">—</div>
+        <div class="stat-lbl">Avg Price</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat">
+        <div class="stat-val" id="statSource">—</div>
+        <div class="stat-lbl">Sources Checked</div>
+      </div>
+    </div>
+
+    <!-- Streaming raw text while loading -->
+    <div class="stream-box" id="streamBox"></div>
+
+    <!-- Results -->
+    <div id="results">
+      <div class="placeholder">
+        <div class="placeholder-icon">🏎</div>
+        <div class="placeholder-text">Enter your location and hit <strong>Search Deals</strong> to find the latest BMW M550i listings near you.</div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <span>BMW M550i Deal Finder — AI-powered by Claude</span>
+    <span id="lastUpdated"></span>
+  </footer>
+</div>
+
+<script>
+  let apiKey = localStorage.getItem('anthro_key') || '';
+  if (apiKey) {
+    document.getElementById('apiBanner').style.display = 'none';
+    document.getElementById('apiKeyInput').value = apiKey;
+  }
+
+  function saveKey() {
+    const v = document.getElementById('apiKeyInput').value.trim();
+    if (!v.startsWith('sk-')) return alert('Please enter a valid Anthropic API key (starts with sk-)');
+    apiKey = v;
+    localStorage.setItem('anthro_key', v);
+    document.getElementById('apiBanner').style.display = 'none';
+  }
+
+  function clearResults() {
+    document.getElementById('results').innerHTML = `
+      <div class="placeholder">
+        <div class="placeholder-icon">🏎</div>
+        <div class="placeholder-text">Enter your location and hit <strong>Search Deals</strong> to find the latest BMW M550i listings near you.</div>
+      </div>`;
+    document.getElementById('statsBar').classList.remove('visible');
+    document.getElementById('streamBox').classList.remove('active');
+    document.getElementById('clearBtn').disabled = true;
+    document.getElementById('errorMsg').classList.remove('visible');
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('visible');
+  }
+
+  async function searchDeals() {
+    if (!apiKey) {
+      document.getElementById('apiBanner').style.display = 'flex';
+      document.getElementById('apiKeyInput').focus();
+      return;
+    }
+
+    const location = document.getElementById('locationInput').value.trim() || 'Toronto, ON';
+    const yearRange = document.getElementById('yearSelect').value;
+    const searchBtn = document.getElementById('searchBtn');
+    const btnLabel = document.getElementById('btnLabel');
+    const streamBox = document.getElementById('streamBox');
+    const errorEl = document.getElementById('errorMsg');
+
+    searchBtn.disabled = true;
+    document.getElementById('clearBtn').disabled = true;
+    errorEl.classList.remove('visible');
+    btnLabel.innerHTML = '<span class="spinner"></span> Searching...';
+
+    document.getElementById('results').innerHTML = '';
+    streamBox.innerHTML = '<span class="cursor"></span>';
+    streamBox.classList.add('active');
+    document.getElementById('statsBar').classList.remove('visible');
+
+    const prompt = `You are a BMW M550i deal research assistant. Search the web for the latest BMW M550i deals, listings, and pricing in or near ${location} for year range: ${yearRange}.
+
+Find real, current deals from sources like AutoTrader, Cars.com, BMW dealers, CarGurus, Kijiji Autos, etc.
+
+Return ONLY a JSON object — no markdown, no preamble — with this exact shape:
+{
+  "summary": "2-3 sentence market summary",
+  "stats": {
+    "count": <number of deals>,
+    "lowest": "<formatted price e.g. $74,500>",
+    "average": "<formatted price>",
+    "sources": <number of sources checked>
+  },
+  "deals": [
+    {
+      "rank": 1,
+      "title": "<Year + trim + notable features>",
+      "dealer": "<Dealer or seller name>",
+      "location": "<City, Province/State>",
+      "price": "<formatted price>",
+      "priceNote": "<e.g. 'asking price' or '/mo lease' or 'CPO'>",
+      "description": "<2-3 sentences about why this is a good deal, mileage, condition, features>",
+      "url": "<actual listing URL if found, else blank>",
+      "tags": ["new"|"hot"|"low"|"lease"|"finance"] // pick relevant ones
+    }
+  ]
+}
+
+Include 4-6 real deals. If you cannot find real listings, synthesize realistic deals based on current market pricing for that region. Be specific with prices, mileage, and features.`;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 2000,
+          tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error?.message || `API error ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      // Animate streaming text
+      const textBlocks = (data.content || []).filter(b => b.type === 'text');
+      const rawText = textBlocks.map(b => b.text).join('');
+
+      // Stream display
+      let displayed = '';
+      streamBox.innerHTML = '';
+      for (let i = 0; i < rawText.length; i += 8) {
+        displayed += rawText.slice(i, i + 8);
+        streamBox.innerHTML = displayed + '<span class="cursor"></span>';
+        await new Promise(r => setTimeout(r, 10));
+      }
+
+      // Parse JSON
+      let parsed = null;
+      try {
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) parsed = JSON.parse(jsonMatch[0]);
+      } catch (e) { /* fallback to raw display */ }
+
+      streamBox.classList.remove('active');
+
+      if (parsed && parsed.deals) {
+        renderDeals(parsed);
+      } else {
+        // Fallback: show raw
+        streamBox.innerHTML = rawText;
+        streamBox.classList.add('active');
+      }
+
+      document.getElementById('lastUpdated').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+      document.getElementById('clearBtn').disabled = false;
+
+    } catch (err) {
+      streamBox.classList.remove('active');
+      showError('Search failed: ' + err.message + '. Check your API key and try again.');
+    } finally {
+      searchBtn.disabled = false;
+      btnLabel.textContent = 'Search Deals';
+    }
+  }
+
+  function renderDeals(data) {
+    // Stats
+    if (data.stats) {
+      document.getElementById('statCount').textContent = data.stats.count || data.deals.length;
+      document.getElementById('statLow').textContent = data.stats.lowest || '—';
+      document.getElementById('statAvg').textContent = data.stats.average || '—';
+      document.getElementById('statSource').textContent = data.stats.sources || '—';
+      document.getElementById('statsBar').classList.add('visible');
+    }
+
+    const container = document.getElementById('results');
+    container.innerHTML = '';
+
+    // Summary card
+    if (data.summary) {
+      const s = document.createElement('div');
+      s.style.cssText = 'padding:1rem 1.5rem;background:rgba(0,80,180,0.08);border:1px solid rgba(0,100,200,0.2);border-radius:6px;font-size:0.85rem;line-height:1.6;color:var(--text);margin-bottom:0.5rem;';
+      s.innerHTML = `<strong style="color:var(--steel);font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;">Market Summary</strong><br>${data.summary}`;
+      container.appendChild(s);
+    }
+
+    data.deals.forEach((deal, i) => {
+      const card = document.createElement('div');
+      card.className = 'deal-card';
+      card.style.animationDelay = (i * 80) + 'ms';
+
+      const tagHtml = (deal.tags || []).map(t => {
+        const labels = { new: 'New', hot: '🔥 Hot Deal', low: 'Low Miles', lease: 'Lease', finance: 'Finance' };
+        return `<span class="tag tag-${t}">${labels[t] || t}</span>`;
+      }).join('');
+
+      const linkHtml = deal.url
+        ? `<a class="deal-link" href="${deal.url}" target="_blank" rel="noopener">View Listing →</a>`
+        : '';
+
+      card.innerHTML = `
+        <div class="deal-rank">${deal.rank || i + 1}</div>
+        <div class="deal-body">
+          <div class="deal-title">${deal.title}</div>
+          <div class="deal-meta">${deal.dealer || ''} ${deal.location ? '· ' + deal.location : ''}</div>
+          <div class="deal-desc">${deal.description || ''}</div>
+          <div class="deal-tags">${tagHtml}</div>
+        </div>
+        <div class="deal-price-col">
+          <div class="deal-price">${deal.price || '—'}</div>
+          <div class="deal-price-note">${deal.priceNote || ''}</div>
+          ${linkHtml}
+        </div>`;
+
+      container.appendChild(card);
+    });
+  }
+
+  // Allow Enter key in location field
+  document.getElementById('locationInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') searchDeals();
+  });
+</script>
+</body>
+</html>
